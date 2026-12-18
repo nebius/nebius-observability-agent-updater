@@ -33,7 +33,7 @@ var mk8sReadTimeout = 5 * time.Second
 
 var ErrDebNotFound = fmt.Errorf("package not found")
 
-// Keeps needrestart from restarting customer services after an install.
+// Keeps needrestart from restarting not related services after an install.
 const needrestartSuspendEnv = "NEEDRESTART_SUSPEND=1"
 
 func (o OsHelper) GetDebVersion(name string) (string, error) {

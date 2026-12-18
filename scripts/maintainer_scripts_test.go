@@ -64,7 +64,7 @@ func TestCronUpgradeSuspendsNeedrestart(t *testing.T) {
 		}
 		aptGetCalls++
 		assert.Contains(t, line, "NEEDRESTART_SUSPEND=1",
-			"update-updater:%d lets needrestart restart customer services, see the comment above it", i+1)
+			"update-updater:%d lets needrestart restart not related services, see the comment above it", i+1)
 	}
 	assert.Positive(t, aptGetCalls, "update-updater calls apt-get nowhere")
 }
