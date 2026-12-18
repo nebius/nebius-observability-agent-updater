@@ -33,9 +33,7 @@ var mk8sReadTimeout = 5 * time.Second
 
 var ErrDebNotFound = fmt.Errorf("package not found")
 
-// On Ubuntu 24.04 the needrestart APT hook restarts every service that maps an
-// outdated file, so an agent upgrade would kill customer workloads such as CI
-// runners mid-job. With this variable set the hook exits without checking.
+// Keeps needrestart from restarting customer services after an install.
 const needrestartSuspendEnv = "NEEDRESTART_SUSPEND=1"
 
 func (o OsHelper) GetDebVersion(name string) (string, error) {
