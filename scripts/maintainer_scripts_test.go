@@ -52,3 +52,15 @@ func systemctlArgs(line string) []string {
 func isComment(field string) bool {
 	return strings.HasPrefix(field, "#")
 }
+
+func TestCronUpgradeSuspendsNeedrestart(t *testing.T) {
+	content, err := os.ReadFile("../debian/etc/cron.hourly/update-updater")
+	require.NoError(t, err)
+	script := string(content)
+
+	export := strings.Index(script, "\nexport NEEDRESTART_SUSPEND=1\n")
+	aptGet := strings.Index(script, "apt-get")
+	require.NotEqual(t, -1, export, "update-updater lets needrestart restart not related services")
+	require.NotEqual(t, -1, aptGet, "update-updater calls apt-get nowhere")
+	assert.Less(t, export, aptGet, "update-updater exports NEEDRESTART_SUSPEND after it calls apt-get")
+}

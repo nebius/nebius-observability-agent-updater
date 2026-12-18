@@ -33,6 +33,9 @@ var mk8sReadTimeout = 5 * time.Second
 
 var ErrDebNotFound = fmt.Errorf("package not found")
 
+// Keeps needrestart from restarting not related services after an install.
+const needrestartSuspendEnv = "NEEDRESTART_SUSPEND=1"
+
 func (o OsHelper) GetDebVersion(name string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -170,6 +173,7 @@ func (o OsHelper) InstallPackage(packageName string, version string) error {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, "apt-get", "install", "--allow-downgrades", "-y", packageName+"="+version)
+	cmd.Env = append(os.Environ(), needrestartSuspendEnv)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("failed to install package %s=%s: %w: %s", packageName, version, err, output)

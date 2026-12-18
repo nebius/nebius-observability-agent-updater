@@ -1,6 +1,9 @@
 #!/bin/bash
 set -ex
 
+# Keeps needrestart from restarting not related services.
+export NEEDRESTART_SUSPEND=1
+
 sleep 900 # Sleep for 15 minutes
 # Sleep for a random number of seconds between 0 and 60
 sleep $((RANDOM % 61))
