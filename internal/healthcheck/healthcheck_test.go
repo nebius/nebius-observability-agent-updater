@@ -159,7 +159,9 @@ func TestCheckHealthWithReasons(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(tt.statusCode)
-				_ = json.NewEncoder(w).Encode(tt.serverResponse)
+				if err := json.NewEncoder(w).Encode(tt.serverResponse); err != nil {
+					t.Errorf("encode server response: %v", err)
+				}
 			}))
 			defer server.Close()
 

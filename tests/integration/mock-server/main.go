@@ -113,7 +113,9 @@ func setupControlAPI(svc *mockVersionService) *http.ServeMux {
 			jsonReqs = append(jsonReqs, data)
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(jsonReqs)
+		if err := json.NewEncoder(w).Encode(jsonReqs); err != nil {
+			log.Printf("encode requests: %v", err)
+		}
 	})
 
 	mux.HandleFunc("/api/request/latest", func(w http.ResponseWriter, r *http.Request) {
