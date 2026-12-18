@@ -56,15 +56,11 @@ func isComment(field string) bool {
 func TestCronUpgradeSuspendsNeedrestart(t *testing.T) {
 	content, err := os.ReadFile("../debian/etc/cron.hourly/update-updater")
 	require.NoError(t, err)
+	script := string(content)
 
-	aptGetCalls := 0
-	for i, line := range strings.Split(string(content), "\n") {
-		if isComment(strings.TrimSpace(line)) || !strings.Contains(line, "apt-get") {
-			continue
-		}
-		aptGetCalls++
-		assert.Contains(t, line, "NEEDRESTART_SUSPEND=1",
-			"update-updater:%d lets needrestart restart not related services, see the comment above it", i+1)
-	}
-	assert.Positive(t, aptGetCalls, "update-updater calls apt-get nowhere")
+	export := strings.Index(script, "\nexport NEEDRESTART_SUSPEND=1\n")
+	aptGet := strings.Index(script, "apt-get")
+	require.NotEqual(t, -1, export, "update-updater lets needrestart restart not related services")
+	require.NotEqual(t, -1, aptGet, "update-updater calls apt-get nowhere")
+	assert.Less(t, export, aptGet, "update-updater exports NEEDRESTART_SUSPEND after it calls apt-get")
 }
