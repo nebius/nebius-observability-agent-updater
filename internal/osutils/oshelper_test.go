@@ -226,3 +226,27 @@ func TestGetMountpointSize(t *testing.T) {
 		})
 	}
 }
+
+func TestInstallPackageSuspendsNeedrestart(t *testing.T) {
+	binDir := t.TempDir()
+	callLog := filepath.Join(binDir, "apt-get.log")
+	fakeAptGet := "#!/bin/sh\necho \"NEEDRESTART_SUSPEND=$NEEDRESTART_SUSPEND $*\" > " + callLog + "\n"
+	if err := os.WriteFile(filepath.Join(binDir, "apt-get"), []byte(fakeAptGet), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+	o := NewOsHelper(NewFileGuard(DefaultMaxPendingFileOps))
+	if err := o.InstallPackage("nebius-observability-agent", "0.2.16"); err != nil {
+		t.Fatal(err)
+	}
+
+	call, err := os.ReadFile(callLog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "NEEDRESTART_SUSPEND=1 install --allow-downgrades -y nebius-observability-agent=0.2.16\n"
+	if string(call) != want {
+		t.Errorf("apt-get call = %q, want %q", call, want)
+	}
+}

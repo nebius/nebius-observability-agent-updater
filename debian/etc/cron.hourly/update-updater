@@ -18,8 +18,9 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# Perform the upgrade
-if ! DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --only-upgrade install nebius-observability-agent-updater >> "$LOG_FILE" 2>&1; then
+# Perform the upgrade. NEEDRESTART_SUSPEND keeps the needrestart APT hook of
+# Ubuntu 24.04 from restarting customer services, such as CI runners mid-job.
+if ! NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" --only-upgrade install nebius-observability-agent-updater >> "$LOG_FILE" 2>&1; then
     echo "Failed to perform upgrade" >> "$LOG_FILE"
     exit 1
 fi
